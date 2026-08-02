@@ -164,7 +164,6 @@ def detect_scene_timestamps(video_path, threshold=0.3, min_interval=1.0):
         "ffmpeg", "-v", "info",
         "-i", video_path,
         "-vf", select_expr,
-        "-vsync", "vfn",
         "-f", "null", "-",
     ]
     result = subprocess.run(cmd, capture_output=True, text=True)
@@ -268,8 +267,10 @@ def extract_frames(
             base_name = os.path.basename(video_path)
             timestamp_expr = r"%{pts\:hms}"
             text = f"{base_name} {timestamp_expr}"
+            # Windows ffmpeg ships without fontconfig; drawtext needs an explicit font file
+            font_opt = r"fontfile='C\:/Windows/Fonts/arial.ttf':" if sys.platform == "win32" else ""
             parts.append(
-                "drawtext=fontcolor=white"
+                f"drawtext={font_opt}fontcolor=white"
                 ":fontsize='min(24, h/20)'"
                 ":box=1:boxcolor=black@0.5"
                 f":text='{text}':x=w-tw-10:y=h-th-10"
